@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Pharma Locator</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Auth-specific CSS -->
+    <link rel="stylesheet" href="auth-style.css">
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <section class="headermin">
+        <nav>
+            <a href="index.html"><img src="images/logo.png" alt="Logo"></a>
+            <div class="nav-links">
+                <ul>
+                    <li><a href="index.html">HOME</a></li>
+                    <li><a href="login.html">BOOKINGS</a></li>
+                    <li><a href="login.html">MEDICAL RECORDS</a></li>
+                    <li><a href="pharmaLocator.html">PHARMALOCATOR</a></li>
+                </ul>
+            </div>
+        </nav>
+    </section>
+
+    <div class="container">
+        <div class="card">
+            <div class="brand-title">Pharma Locator</div>
+            <h2>Create Account</h2>
+            <p class="subtitle">Join Pharma Locator today</p>
+
+            <form id="registerForm" action="register_handler.php" method="POST">
+                
+                <div class="form-group">
+                    <label for="role">Register as</label>
+                    <select id="role" name="user_type" required>
+                        <option value="" disabled selected>Select your role</option>
+                        <option value="patient">Patient</option>
+                        <option value="doctor">Doctor</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="full_name">Full Name</label>
+                    <input type="text" id="full_name" name="full_name" placeholder="Enter your full name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" placeholder="Choose a username" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" placeholder="name@example.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="Create a password" required>
+                </div>
+
+                <div class="form-group" id="doctor_field" style="display:none;">
+                    <label for="specialization">Specialization</label>
+                    <input type="text" id="specialization" name="specialization" placeholder="e.g., Cardiologist">
+                </div>
+
+                <button type="submit" class="btn-primary">Sign Up</button>
+            </form>
+
+            <div class="footer-link">
+                Already have an account? <a href="login.html">Login here</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth-specific JS -->
+    <script src="auth-script.js"></script>
+    
+    <script>
+    document.getElementById('role').addEventListener('change', function() {
+        const doctorField = document.getElementById('doctor_field');
+        const specializationInput = document.getElementById('specialization');
+        
+        if (this.value === 'doctor') {
+            doctorField.style.display = 'block';
+            specializationInput.required = true;
+        } else {
+            doctorField.style.display = 'none';
+            specializationInput.required = false;
+        }
+    });
+    </script>
+</body>
+</html>

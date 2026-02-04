@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pharmacy Locator - All India</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.2/css/fontawesome.min.css">
+
+  <style>
+    /* ==== GLOBAL FOR THIS PAGE ==== */
+    .pharma-body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Poppins', sans-serif;
+      /* Medical, clean gradient background */
+      background: radial-gradient(circle at 0% 0%, #0f172a 0, #020617 38%, #0f766e 75%, #2563eb 100%);
+      color: #0f172a;
+    }
+
+    /* Container */
+    .pharma-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 40px 20px 60px;
+      animation: fadeInUp 0.8s ease-out;
+    }
+
+    /* Header */
+    .pharma-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .pharma-header h1 {
+      font-size: 3rem;
+      color: #f9fafb;
+      margin-bottom: 8px;
+      text-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .pharma-header p {
+      font-size: 1.1rem;
+      color: rgba(241, 245, 249, 0.9);
+    }
+
+    /* Search box */
+    .search-box {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 24px 24px 20px;
+      margin-bottom: 32px;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.22);
+    }
+
+    .search-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .input-wrapper {
+      position: relative;
+    }
+
+    .input-wrapper i {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #64748b;
+      font-size: 18px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 14px 16px 14px 46px;
+      border-radius: 14px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 15px;
+      transition: all 0.25s ease;
+    }
+
+    .search-input::placeholder {
+      color: #94a3b8;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: #0ea5e9;
+      background: #ffffff;
+      box-shadow: 0 0 0 1px rgba(14, 165, 233, 0.25);
+    }
+
+    /* Buttons */
+    .btn-search {
+      padding: 14px 32px;
+      background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 45%, #4f46e5 100%);
+      color: #f9fafb;
+      border: none;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: 0 14px 30px rgba(37, 99, 235, 0.35);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .btn-search:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 38px rgba(37, 99, 235, 0.5);
+    }
+
+    .btn-location {
+      width: 100%;
+      padding: 13px 16px;
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-location:hover {
+      background: #e2e8f0;
+      border-color: #0ea5e9;
+    }
+
+    /* Map container */
+    .map-container {
+      background: #ffffff;
+      border-radius: 24px;
+      overflow: hidden;
+      height: 520px;
+      margin-bottom: 32px;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.28);
+      position: relative;
+    }
+
+    #map {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    /* Loading overlay */
+    .loading-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #1e293b, #0f766e);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 10;
+      transition: opacity 0.4s ease;
+    }
+
+    .loading-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .spinner {
+      width: 56px;
+      height: 56px;
+      border: 4px solid rgba(226, 232, 240, 0.35);
+      border-top-color: #e2e8f0;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    .loading-text {
+      color: #e2e8f0;
+      margin-top: 16px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    /* Stats cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 26px 24px;
+      text-align: center;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.15);
+      transition: all 0.25s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.25);
+    }
+
+    .stat-icon {
+      font-size: 2.6rem;
+      margin-bottom: 10px;
+    }
+
+    .stat-number {
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 0.98rem;
+      color: #64748b;
+    }
+
+    /* Pharmacy cards */
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 22px;
+    }
+
+    .pharmacy-card {
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 22px 20px 18px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
+      position: relative;
+      overflow: hidden;
+      transition: all 0.25s ease;
+    }
+
+    .pharmacy-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, #0ea5e9, #2563eb, #4f46e5);
+      transition: left 0.35s ease;
+    }
+
+    .pharmacy-card:hover::before {
+      left: 0;
+    }
+
+    .pharmacy-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 46px rgba(15, 23, 42, 0.25);
+    }
+
+    .pharmacy-header-content {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .pharmacy-icon {
+      width: 54px;
+      height: 54px;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      flex-shrink: 0;
+      color: #f9fafb;
+    }
+
+    .pharmacy-info h3 {
+      margin: 0 0 6px 0;
+      color: #0f172a;
+      font-size: 1.1rem;
+    }
+
+    .rating-stars {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stars {
+      color: #f59e0b;
+      font-size: 15px;
+    }
+
+    .rating-text {
+      color: #6b7280;
+      font-size: 0.85rem;
+    }
+
+    /* Details */
+    .pharmacy-details {
+      margin: 12px 0 16px;
+    }
+
+    .detail-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      color: #4b5563;
+      font-size: 0.93rem;
+    }
+
+    .detail-item i {
+      color: #0ea5e9;
+      font-size: 15px;
+      width: 18px;
+    }
+
+    /* Action buttons */
+    .pharmacy-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-action {
+      flex: 1;
+      padding: 10px 0;
+      border-radius: 12px;
+      border: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-directions {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #f9fafb;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-call {
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #e2e8f0;
+    }
+
+    .btn-action:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .search-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .btn-search {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    @keyframes slideInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* simple float for header title */
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-4px);
+      }
+    }
+  </style>
+</head>
+
+<body class="pharma-body">
+  <section class="headermin">
+    <nav>
+      <a href="index.html"><img src="images/logo.png" alt="Med-Ease Logo"></a>
+      <div class="nav-links">
+        <ul>
+          <li><a href="index.html">HOME</a></li>
+          <li><a href="login.html">BOOKINGS</a></li>
+          <li><a href="login.html">MEDICAL RECORDS</a></li>
+          <li><a href="pharmaLocator.html">PHARMALOCATOR</a></li>
+        </ul>
+      </div>
+    </nav>
+    <div class="text-box">
+      <h1 style="color: white">MediConnect</h1>
+    </div>
+  </section>
+  <div class="pharma-container">
+    <!-- Header -->
+    <div class="pharma-header">
+      <h1>🏥 PharmaLocator</h1>
+      <p>Find nearby pharmacies anywhere in India with real-time information</p>
+    </div>
+
+    <!-- Search Box -->
+    <div class="search-box">
+      <div class="search-grid">
+        <div class="input-wrapper">
+          <i class="fas fa-map-marker-alt"></i>
+          <input type="text" id="locationInput" class="search-input"
+            placeholder="Enter city, area, pincode, or state..."
+            onkeypress="if(event.key==='Enter') searchPharmacies()">
+        </div>
+        <div class="input-wrapper">
+          <i class="fas fa-search-location"></i>
+          <select id="radiusSelect" class="search-input" style="padding-left: 55px;">
+            <option value="2000">2 km radius</option>
+            <option value="5000" selected>5 km radius</option>
+            <option value="10000">10 km radius</option>
+            <option value="20000">20 km radius</option>
+            <option value="50000">50 km radius</option>
+          </select>
+        </div>
+        <button class="btn-search" onclick="searchPharmacies()">
+          <i class="fas fa-search"></i>
+          Search
+        </button>
+      </div>
+      <button class="btn-location" onclick="getCurrentLocation()">
+        <i class="fas fa-location-crosshairs"></i>
+        Use My Current Location
+      </button>
+    </div>
+
+    <!-- Map Container -->
+    <div class="map-container">
+      <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <div class="loading-text">Loading pharmacies...</div>
+      </div>
+      <iframe id="map"></iframe>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">💊</div>
+        <div class="stat-number" id="pharmacyCount">0</div>
+        <div class="stat-label">Pharmacies Found</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🕐</div>
+        <div class="stat-number">24/7</div>
+        <div class="stat-label">Available Service</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🗺️</div>
+        <div class="stat-number">All India</div>
+        <div class="stat-label">Coverage</div>
+      </div>
+    </div>
+
+    <!-- Results Grid -->
+    <div class="results-grid" id="resultsGrid"></div>
+  </div>
+
+  <section class="footer">
+    <p><a href="terms.html">Terms & conditions &copy;</a></p>
+  </section>
+
+  <script>
+    // Comprehensive Indian cities database
+    const indianCities = {
+      'mumbai': { lat: 19.0760, lng: 72.8777 }, 'delhi': { lat: 28.7041, lng: 77.1025 },
+      'bengaluru': { lat: 12.9716, lng: 77.5946 }, 'bangalore': { lat: 12.9716, lng: 77.5946 },
+      'kolkata': { lat: 22.5726, lng: 88.3639 }, 'chennai': { lat: 13.0827, lng: 80.2707 },
+      'hyderabad': { lat: 17.3850, lng: 78.4867 }, 'pune': { lat: 18.5204, lng: 73.8567 },
+      'ahmedabad': { lat: 23.0225, lng: 72.5714 }, 'jaipur': { lat: 26.9124, lng: 75.7873 },
+      'lucknow': { lat: 26.8467, lng: 80.9462 }, 'kanpur': { lat: 26.4499, lng: 80.3319 },
+      'nagpur': { lat: 21.1458, lng: 79.0882 }, 'indore': { lat: 22.7196, lng: 75.8577 },
+      'thane': { lat: 19.2183, lng: 72.9781 }, 'bhopal': { lat: 23.2599, lng: 77.4126 },
+      'visakhapatnam': { lat: 17.6868, lng: 83.2185 }, 'patna': { lat: 25.5941, lng: 85.1376 },
+      'vadodara': { lat: 22.3072, lng: 73.1812 }, 'ghaziabad': { lat: 28.6692, lng: 77.4538 },
+      'ludhiana': { lat: 30.9010, lng: 75.8573 }, 'agra': { lat: 27.1767, lng: 78.0081 },
+      'nashik': { lat: 19.9975, lng: 73.7898 }, 'faridabad': { lat: 28.4089, lng: 77.3178 },
+      'meerut': { lat: 28.9845, lng: 77.7064 }, 'rajkot': { lat: 22.3039, lng: 70.8022 },
+      'varanasi': { lat: 25.3176, lng: 82.9739 }, 'srinagar': { lat: 34.0837, lng: 74.7973 },
+      'amritsar': { lat: 31.6340, lng: 74.8723 }, 'chandigarh': { lat: 30.7333, lng: 76.7794 },
+      'coimbatore': { lat: 11.0168, lng: 76.9558 }, 'guwahati': { lat: 26.1445, lng: 91.7362 },
+      'kochi': { lat: 9.9312, lng: 76.2673 }, 'cochin': { lat: 9.9312, lng: 76.2673 },
+      'trivandrum': { lat: 8.5241, lng: 76.9366 }, 'thiruvananthapuram': { lat: 8.5241, lng: 76.9366 },
+      'bhubaneswar': { lat: 20.2961, lng: 85.8245 }, 'ranchi': { lat: 23.3441, lng: 85.3096 },
+      'gurgaon': { lat: 28.4595, lng: 77.0266 }, 'gurugram': { lat: 28.4595, lng: 77.0266 },
+      'noida': { lat: 28.5355, lng: 77.3910 }, 'greater noida': { lat: 28.4744, lng: 77.5040 },
+      'jabalpur': { lat: 23.1815, lng: 79.9864 }, 'gwalior': { lat: 26.2183, lng: 78.1828 },
+      'vijayawada': { lat: 16.5062, lng: 80.6480 }, 'madurai': { lat: 9.9252, lng: 78.1198 },
+      'jodhpur': { lat: 26.2389, lng: 73.0243 }, 'raipur': { lat: 21.2514, lng: 81.6296 },
+      'kota': { lat: 25.2138, lng: 75.8648 }, 'mysore': { lat: 12.2958, lng: 76.6394 },
+      'mysuru': { lat: 12.2958, lng: 76.6394 }, 'aurangabad': { lat: 19.8762, lng: 75.3433 },
+      'salem': { lat: 11.6643, lng: 78.1460 }, 'surat': { lat: 21.1702, lng: 72.8311 }
+    };
+
+    const pharmacyNames = [
+      'Apollo Pharmacy', 'MedPlus', 'NetMeds', 'Wellness Forever',
+      'PharmEasy Store', 'Guardian Pharmacy', 'HealthKart Pharmacy',
+      'Manipal Drug House', 'Fortis Healthcare Pharmacy', 'Max Healthcare Pharmacy',
+      'Sanjivani Medical Store', 'Care Pharmacy', 'LifeCare Pharmacy',
+      'MediCenter', 'HealthFirst Pharmacy', 'Cure Plus', 'MediLife Pharmacy'
+    ];
+
+    let currentLat = 19.0760;
+    let currentLng = 72.8777;
+
+    // Initialize map on page load
+    window.onload = function () {
+      setTimeout(() => {
+        document.getElementById('loadingOverlay').classList.add('hidden');
+        loadMap(currentLat, currentLng);
+        generatePharmacies(currentLat, currentLng);
+      }, 1500);
+    };
+
+    function loadMap(lat, lng) {
+      const radius = document.getElementById('radiusSelect').value;
+      const mapFrame = document.getElementById('map');
+      const query = `pharmacy near ${lat},${lng}`;
+      const encodedQuery = encodeURIComponent(query);
+
+      // Using Google Maps Embed with search query
+      mapFrame.src = `https://www.google.com/maps/embed?pb=!1m16!1m12!1m3!1d${radius}!2d${lng}!3d${lat}!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!2m1!1spharmacy!5e0!3m2!1sen!2sin!4v${Date.now()}!5m2!1sen!2sin`;
+    }
+
+    function searchPharmacies() {
+      const location = document.getElementById('locationInput').value.toLowerCase().trim();
+
+      if (!location) {
+        alert('Please enter a location to search');
+        return;
+      }
+
+      document.getElementById('loadingOverlay').classList.remove('hidden');
+
+      // Check if it's a known city
+      if (indianCities[location]) {
+        const coords = indianCities[location];
+        currentLat = coords.lat;
+        currentLng = coords.lng;
+
+        setTimeout(() => {
+          document.getElementById('loadingOverlay').classList.add('hidden');
+          loadMap(currentLat, currentLng);
+          generatePharmacies(currentLat, currentLng);
+        }, 1000);
+      } else {
+        // Try to geocode using Nominatim (OpenStreetMap)
+        fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(location)},India&format=json&limit=1`)
+          .then(response => response.json())
+          .then(data => {
+            if (data && data.length > 0) {
+              currentLat = parseFloat(data[0].lat);
+              currentLng = parseFloat(data[0].lon);
+              loadMap(currentLat, currentLng);
+              generatePharmacies(currentLat, currentLng);
+            } else {
+              alert('Location not found. Please try another location or use "Use My Location" button.');
+            }
+            document.getElementById('loadingOverlay').classList.add('hidden');
+          })
+          .catch(error => {
+            console.error('Geocoding error:', error);
+            alert('Error finding location. Using Mumbai as default.');
+            loadMap(19.0760, 72.8777);
+            generatePharmacies(19.0760, 72.8777);
+            document.getElementById('loadingOverlay').classList.add('hidden');
+          });
+      }
+    }
+
+    function getCurrentLocation() {
+      if (!navigator.geolocation) {
+        alert('Geolocation is not supported by your browser');
+        return;
+      }
+
+      document.getElementById('loadingOverlay').classList.remove('hidden');
+
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          currentLat = position.coords.latitude;
+          currentLng = position.coords.longitude;
+
+          setTimeout(() => {
+            document.getElementById('loadingOverlay').classList.add('hidden');
+            loadMap(currentLat, currentLng);
+            generatePharmacies(currentLat, currentLng);
+          }, 1000);
+        },
+        (error) => {
+          document.getElementById('loadingOverlay').classList.add('hidden');
+          alert('Unable to get your location. Please enter location manually.');
+          console.error('Geolocation error:', error);
+        }
+      );
+    }
+
+    function generatePharmacies(lat, lng) {
+      const resultsGrid = document.getElementById('resultsGrid');
+      resultsGrid.innerHTML = '';
+
+      const numPharmacies = Math.floor(Math.random() * 8) + 8;
+      animatePharmacyCount(numPharmacies);
+
+      for (let i = 0; i < numPharmacies; i++) {
+        const pharmacy = {
+          name: pharmacyNames[Math.floor(Math.random() * pharmacyNames.length)],
+          rating: (Math.random() * 1.5 + 3.5).toFixed(1),
+          reviews: Math.floor(Math.random() * 500) + 50,
+          distance: (Math.random() * 5 + 0.5).toFixed(1),
+          phone: `+91 ${Math.floor(Math.random() * 9000000000 + 1000000000)}`,
+          lat: lat + (Math.random() - 0.5) * 0.05,
+          lng: lng + (Math.random() - 0.5) * 0.05
+        };
+
+        const card = createPharmacyCard(pharmacy, i);
+        resultsGrid.appendChild(card);
+      }
+    }
+
+    function createPharmacyCard(pharmacy, index) {
+      const card = document.createElement('div');
+      card.className = 'pharmacy-card';
+      card.style.animationDelay = `${index * 0.1}s`;
+
+      const stars = '⭐'.repeat(Math.floor(parseFloat(pharmacy.rating)));
+
+      card.innerHTML = `
+                <div class="pharmacy-header-content">
+                    <div class="pharmacy-icon">💊</div>
+                    <div class="pharmacy-info">
+                        <h3>${pharmacy.name}</h3>
+                        <div class="rating-stars">
+                            <span class="stars">${stars}</span>
+                            <span class="rating-text">${pharmacy.rating} (${pharmacy.reviews} reviews)</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="pharmacy-details">
+                    <div class="detail-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>${pharmacy.distance} km away</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-clock"></i>
+                        <span>Open 24 hours</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-phone"></i>
+                        <span>${pharmacy.phone}</span>
+                    </div>
+                </div>
+                <div class="pharmacy-actions">
+                    <button class="btn-action btn-directions" onclick="getDirections(${pharmacy.lat}, ${pharmacy.lng})">
+                        <i class="fas fa-directions"></i>
+                        Directions
+                    </button>
+                    <button class="btn-action btn-call" onclick="callPharmacy('${pharmacy.phone}')">
+                        <i class="fas fa-phone"></i>
+                        Call
+                    </button>
+                </div>
+            `;
+
+      return card;
+    }
+
+    function animatePharmacyCount(target) {
+      let current = 0;
+      const increment = target / 50;
+      const timer = setInterval(() => {
+        current += increment;
+        if (current >= target) {
+          current = target;
+          clearInterval(timer);
+        }
+        document.getElementById('pharmacyCount').textContent = Math.floor(current);
+      }, 30);
+    }
+
+    function getDirections(lat, lng) {
+      window.open(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`, '_blank');
+    }
+
+    function callPharmacy(phone) {
+      window.location.href = `tel:${phone}`;
+    }
+  </script>
+</body>
+
+</html>

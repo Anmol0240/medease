@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Pharma Locator</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Auth-specific CSS -->
+    <link rel="stylesheet" href="auth-style.css">
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <section class="headermin">
+        <nav>
+            <a href="index.html"><img src="images/logo.png" alt="Logo"></a>
+            <div class="nav-links">
+                <ul>
+                    <li><a href="index.html">HOME</a></li>
+                    <li><a href="login.html">BOOKINGS</a></li>
+                    <li><a href="login.html">MEDICAL RECORDS</a></li>
+                    <li><a href="pharmaLocator.html">PHARMALOCATOR</a></li>
+                </ul>
+            </div>
+        </nav>
+    </section>
+
+    <div class="container">
+        <div class="card">
+            <div class="brand-title">Pharma Locator</div>
+            <p class="subtitle">Please enter your details to sign in</p>
+
+            <form id="loginForm" action="login_handler.php" method="POST">
+                <!-- Role Selection -->
+                <div class="form-group">
+                    <label>I am a:</label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="user_type" value="patient" checked> 
+                            <span>Patient</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="user_type" value="doctor"> 
+                            <span>Doctor</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" placeholder="Enter your username" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="••••••••" required>
+                </div>
+
+                <button type="submit" class="btn-primary">Login</button>
+            </form>
+
+            <div class="footer-link">
+                Don't have an account? <a href="regis.html">Register here</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth-specific JS -->
+    <script src="auth-script.js"></script>
+</body>
+</html>
